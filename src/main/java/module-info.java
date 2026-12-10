@@ -1,0 +1,8 @@
+module com.luciano.venta_videojuegos {
+    requires javafx.controls;
+    requires javafx.fxml;
+
+
+    opens com.luciano.venta_videojuegos to javafx.fxml;
+    exports com.luciano.venta_videojuegos;
+}
