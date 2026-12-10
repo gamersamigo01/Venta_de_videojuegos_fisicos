@@ -1,16 +1,117 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
-<?import javafx.scene.control.Button?>
-<VBox alignment="CENTER" spacing="20.0" xmlns:fx="http://javafx.com/fxml"
-      fx:controller="com.luciano.venta_videojuegos.HelloController">
+
+<?import javafx.collections.FXCollections?>
+<?import java.lang.String?>
+<BorderPane prefHeight="520.0" prefWidth="980.0"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.luciano.venta_videojuegos.Controller.controllerJuegos">
+
     <padding>
-        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
+        <Insets top="16.0" right="16.0" bottom="16.0" left="16.0"/>
     </padding>
 
-    <Label fx:id="welcomeText"/>
-    <Button text="Hello!" onAction="#onHelloButtonClick"/>
-</VBox>
+    <!-- ENCABEZADO -->
+    <top>
+        <HBox spacing="12.0" alignment="CENTER_LEFT">
+            <padding>
+                <Insets bottom="14.0"/>
+            </padding>
+            <Label text="Venta de Juegos Físicos - Consola"
+                   style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblTotalVenta" text="Total venta: $0.00"
+                   style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1b5e20;"/>
+        </HBox>
+    </top>
+
+    <!-- FORMULARIO IZQUIERDO -->
+    <left>
+        <VBox spacing="8.0" prefWidth="260.0"
+              style="-fx-border-color: #cccccc; -fx-border-radius: 6; -fx-background-color: #fafafa;">
+            <padding>
+                <Insets top="12.0" right="12.0" bottom="12.0" left="12.0"/>
+            </padding>
+
+            <Label text="Nuevo juego físico" style="-fx-font-weight: bold;"/>
+
+            <Label text="ID (formato JUE-NNNN):"/>
+            <TextField fx:id="txtId" promptText="Ej. JUE-0001"/>
+
+            <Label text="Nombre:"/>
+            <TextField fx:id="txtNombre" promptText="Nombre del juego"/>
+
+            <Label text="Peso (GB):"/>
+            <TextField fx:id="txtPeso" promptText="Ej. 45.5"/>
+
+            <Label text="Consola:"/>
+            <ComboBox fx:id="cmbConsola" value="PlayStation 5" maxWidth="Infinity">
+                <items>
+                    <FXCollections fx:factory="observableArrayList">
+                        <String xmlns="http://javafx.com/javafx/21">Nintendo Switch 2</String>
+                        <String xmlns="http://javafx.com/javafx/21">Xbox Series</String>
+                        <String xmlns="http://javafx.com/javafx/21">PlayStation 5</String>
+                    </FXCollections>
+                </items>
+            </ComboBox>
+
+            <Label text="Precio base:"/>
+            <TextField fx:id="txtPrecioBase" promptText="Ej. 60.00"/>
+
+            <Label text="Estado:"/>
+            <ComboBox fx:id="cmbEstado" value="DISPONIBLE" maxWidth="Infinity">
+                <items>
+                    <FXCollections fx:factory="observableArrayList">
+                        <String xmlns="http://javafx.com/javafx/21">DISPONIBLE</String>
+                        <String xmlns="http://javafx.com/javafx/21">RESERVADO</String>
+                        <String xmlns="http://javafx.com/javafx/21">VENDIDO</String>
+                        <String xmlns="http://javafx.com/javafx/21">AGOTADO</String>
+                    </FXCollections>
+                </items>
+            </ComboBox>
+
+            <Button text="Agregar a la venta" maxWidth="Infinity" onAction="#handleAgregarJuego"/>
+
+            <Label fx:id="lblMensaje" wrapText="true" style="-fx-text-fill: #b71c1c;"/>
+        </VBox>
+    </left>
+
+    <!-- TABLA CENTRAL -->
+    <center>
+        <TableView fx:id="tabla">
+            <BorderPane.margin>
+                <Insets left="14.0"/>
+            </BorderPane.margin>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
+            <columns>
+                <TableColumn fx:id="colId" text="ID"/>
+                <TableColumn fx:id="colNombre" text="Juego"/>
+                <TableColumn fx:id="colConsola" text="Consola"/>
+                <TableColumn fx:id="colFormato" text="Formato"/>
+                <TableColumn fx:id="colPeso" text="Peso (GB)"/>
+                <TableColumn fx:id="colIdioma" text="Idioma"/>
+                <TableColumn fx:id="colEstado" text="Estado"/>
+                <TableColumn fx:id="colPrecioFinal" text="Precio Final"/>
+            </columns>
+        </TableView>
+    </center>
+
+    <!-- BARRA INFERIOR -->
+    <bottom>
+        <HBox spacing="10.0">
+            <padding>
+                <Insets top="12.0"/>
+            </padding>
+            <Button text="Confirmar venta (marcar VENDIDO)" onAction="#handleMarcarVendido"/>
+            <Button text="Limpiar lista" onAction="#handleLimpiarLista"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>
