@@ -8,7 +8,10 @@ public abstract class Videojuego {
     private String idioma;
 
     public Videojuego(int id, String nombre, int peso_gb, String idioma){
-
+        setId(id);
+        setNombre(nombre);
+        setPeso_gb(peso_gb);
+        setIdioma(idioma);
     }
 
     public int getId() {
