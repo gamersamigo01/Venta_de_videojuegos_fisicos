@@ -1,6 +1,6 @@
 package com.luciano.venta_videojuegos.model;
 
-public class nintendo_Switch extends Videojuego implements Mejora_version {
+public class nintendo_Switch_2 extends Videojuego implements Mejora_version {
     private static final String TIPO ="Nintendo Switch 2";
     private static final double COSTO_BASE = 40000;
     private static final double recargo_portatil = 0.30;
@@ -9,7 +9,7 @@ public class nintendo_Switch extends Videojuego implements Mejora_version {
     private boolean soportePortatil;
     private boolean mejora;
 
-    public nintendo_Switch(int id, String nombre, int peso_gb, String idioma, String formatoFisico, boolean soportePortatil){
+    public nintendo_Switch_2(int id, String nombre, int peso_gb, String idioma, String formatoFisico, boolean soportePortatil){
         super(id,nombre,peso_gb,idioma);
         setFormatoFisico(formatoFisico);
         setSoportePortatil(soportePortatil);

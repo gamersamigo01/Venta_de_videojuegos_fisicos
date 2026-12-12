@@ -10,7 +10,8 @@ public class xbox_series extends Videojuego{
 
     public xbox_series(int id, String nombre, int peso_gb, String idioma, boolean compatibilidadWindows, String resolucion){
         super(id,nombre,peso_gb,idioma);
-
+        setCompatibilidadWindows(compatibilidadWindows);
+        setResolucion(resolucion);
     }
 
     public boolean isCompatibilidadWindows() {
