@@ -42,7 +42,7 @@ public class nintendo_Switch_2 extends Videojuego implements Mejora_version {
 
     @Override
     public void setMejorable(boolean mejora){
-        this.mejora = true;
+        this.mejora = mejora;
     }
 
     @Override
@@ -51,7 +51,7 @@ public class nintendo_Switch_2 extends Videojuego implements Mejora_version {
     }
 
     @Override
-    public double calculoPrecio(){
+    public double getCalculoPrecio(){
         double costo = COSTO_BASE;
         if(soportePortatil){
             costo += COSTO_BASE * recargo_portatil;

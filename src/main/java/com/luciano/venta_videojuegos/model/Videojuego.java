@@ -19,7 +19,7 @@ public abstract class Videojuego {
     }
 
     public void setId(int id) {
-        if(id < 0) {
+        if(id <= 0) {
             throw new IllegalArgumentException("El identificador no puede ser negativo.");
         }
         this.id = id;
@@ -60,5 +60,5 @@ public abstract class Videojuego {
 
     public abstract String getTipo();
 
-    public abstract double calculoPrecio();
+    public abstract double getCalculoPrecio();
 }

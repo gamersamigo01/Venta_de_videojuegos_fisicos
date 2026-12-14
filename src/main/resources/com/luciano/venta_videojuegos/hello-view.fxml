@@ -32,53 +32,65 @@
 
     <!-- FORMULARIO IZQUIERDO -->
     <left>
-        <VBox spacing="8.0" prefWidth="260.0"
-              style="-fx-border-color: #cccccc; -fx-border-radius: 6; -fx-background-color: #fafafa;">
-            <padding>
-                <Insets top="12.0" right="12.0" bottom="12.0" left="12.0"/>
-            </padding>
+        <ScrollPane fitToWidth="true" prefWidth="280.0"
+                    style="-fx-background-color: transparent;">
+            <VBox spacing="8.0"
+                  style="-fx-border-color: #cccccc; -fx-border-radius: 6; -fx-background-color: #fafafa;">
+                <padding>
+                    <Insets top="12.0" right="12.0" bottom="12.0" left="12.0"/>
+                </padding>
 
-            <Label text="Nuevo juego físico" style="-fx-font-weight: bold;"/>
+                <Label text="Nuevo juego físico" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
 
-            <Label text="ID (formato JUE-NNNN):"/>
-            <TextField fx:id="txtId" promptText="Ej. JUE-0001"/>
+                <Label text="Nombre:"/>
+                <TextField fx:id="txtNombre" promptText="Nombre del juego"/>
 
-            <Label text="Nombre:"/>
-            <TextField fx:id="txtNombre" promptText="Nombre del juego"/>
+                <Label text="Peso (GB, entre 1 y 100):"/>
+                <TextField fx:id="txtPeso" promptText="Ej. 45"/>
 
-            <Label text="Peso (GB):"/>
-            <TextField fx:id="txtPeso" promptText="Ej. 45.5"/>
+                <Label text="Idioma:"/>
+                <TextField fx:id="txtIdioma" promptText="Ej. Español"/>
 
-            <Label text="Consola:"/>
-            <ComboBox fx:id="cmbConsola" value="PlayStation 5" maxWidth="Infinity">
-                <items>
-                    <FXCollections fx:factory="observableArrayList">
-                        <String xmlns="http://javafx.com/javafx/21">Nintendo Switch 2</String>
-                        <String xmlns="http://javafx.com/javafx/21">Xbox Series</String>
-                        <String xmlns="http://javafx.com/javafx/21">PlayStation 5</String>
-                    </FXCollections>
-                </items>
-            </ComboBox>
+                <Label text="Consola:"/>
+                <ComboBox fx:id="cmbConsola" value="PlayStation 5" maxWidth="Infinity"
+                          onAction="#handleCambioConsola">
+                    <items>
+                        <FXCollections fx:factory="observableArrayList">
+                            <String fx:value="PlayStation 5"/>
+                            <String fx:value="Nintendo Switch 2"/>
+                            <String fx:value="Xbox Series"/>
+                        </FXCollections>
+                    </items>
+                </ComboBox>
 
-            <Label text="Precio base:"/>
-            <TextField fx:id="txtPrecioBase" promptText="Ej. 60.00"/>
+                <Separator/>
 
-            <Label text="Estado:"/>
-            <ComboBox fx:id="cmbEstado" value="DISPONIBLE" maxWidth="Infinity">
-                <items>
-                    <FXCollections fx:factory="observableArrayList">
-                        <String xmlns="http://javafx.com/javafx/21">DISPONIBLE</String>
-                        <String xmlns="http://javafx.com/javafx/21">RESERVADO</String>
-                        <String xmlns="http://javafx.com/javafx/21">VENDIDO</String>
-                        <String xmlns="http://javafx.com/javafx/21">AGOTADO</String>
-                    </FXCollections>
-                </items>
-            </ComboBox>
+                <!-- CAMPOS ESPECÍFICOS: PLAYSTATION 5 -->
+                <VBox fx:id="panelPs5" spacing="6.0">
+                    <CheckBox fx:id="chkCompatibleControl" text="Compatible con control"/>
+                    <CheckBox fx:id="chkAudio3D" text="Tiene Audio 3D (+20%)"/>
+                </VBox>
 
-            <Button text="Agregar a la venta" maxWidth="Infinity" onAction="#handleAgregarJuego"/>
+                <!-- CAMPOS ESPECÍFICOS: NINTENDO SWITCH 2 -->
+                <VBox fx:id="panelSwitch" spacing="6.0" visible="false" managed="false">
+                    <Label text="Formato físico:"/>
+                    <TextField fx:id="txtFormatoFisico" promptText="Ej. Cartucho"/>
+                    <CheckBox fx:id="chkSoportePortatil" text="Soporte portátil (+30%)"/>
+                </VBox>
 
-            <Label fx:id="lblMensaje" wrapText="true" style="-fx-text-fill: #b71c1c;"/>
-        </VBox>
+                <!-- CAMPOS ESPECÍFICOS: XBOX SERIES -->
+                <VBox fx:id="panelXbox" spacing="6.0" visible="false" managed="false">
+                    <Label text="Resolución:"/>
+                    <TextField fx:id="txtResolucion" promptText="Ej. 4K"/>
+                    <CheckBox fx:id="chkCompatibilidadWindows" text="Compatible con Windows (+10%)"/>
+                </VBox>
+
+                <Button text="Agregar a la compra" maxWidth="Infinity" onAction="#handleAgregarJuego"
+                        style="-fx-background-color: #1976d2; -fx-text-fill: white; -fx-font-weight: bold;"/>
+
+                <Label fx:id="lblMensaje" wrapText="true" style="-fx-text-fill: #b71c1c;"/>
+            </VBox>
+        </ScrollPane>
     </left>
 
     <!-- TABLA CENTRAL -->

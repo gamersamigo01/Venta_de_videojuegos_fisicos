@@ -39,7 +39,7 @@ public class xbox_series extends Videojuego{
     }
 
     @Override
-    public double calculoPrecio(){
+    public double getCalculoPrecio(){
         double costo = COSTO_BASE;
         if(compatibilidadWindows){
             costo += COSTO_BASE * RECARGO_WINDOWS;

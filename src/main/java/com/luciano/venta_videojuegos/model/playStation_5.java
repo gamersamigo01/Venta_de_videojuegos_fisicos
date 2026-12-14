@@ -39,7 +39,7 @@ public class playStation_5 extends Videojuego implements Mejora_version{
 
     @Override
     public void setMejorable(boolean mejora){
-        this.mejora = true;
+        this.mejora = mejora;
     }
 
     @Override
@@ -48,7 +48,7 @@ public class playStation_5 extends Videojuego implements Mejora_version{
     }
 
     @Override
-    public double calculoPrecio(){
+    public double getCalculoPrecio(){
         double costo = COSTO_BASE;
         if(tieneAudio3D){
             costo += COSTO_BASE * RECARGA_AUDIO3D;
