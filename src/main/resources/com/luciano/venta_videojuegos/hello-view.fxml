@@ -49,7 +49,17 @@
                 <TextField fx:id="txtPeso" promptText="Ej. 45"/>
 
                 <Label text="Idioma:"/>
-                <TextField fx:id="txtIdioma" promptText="Ej. Español"/>
+                <ComboBox fx:id="cmbIdioma" value="Español" maxWidth="Infinity">
+                    <items>
+                        <FXCollections fx:factory="observableArrayList">
+                            <String fx:value="Ingles"/>
+                            <String fx:value="Portugues"/>
+                            <String fx:value="Español"/>
+                            <String fx:value="Japones"/>
+                            <String fx:value="Frances"/>
+                        </FXCollections>
+                    </items>
+                </ComboBox>
 
                 <Label text="Consola:"/>
                 <ComboBox fx:id="cmbConsola" value="PlayStation 5" maxWidth="Infinity"

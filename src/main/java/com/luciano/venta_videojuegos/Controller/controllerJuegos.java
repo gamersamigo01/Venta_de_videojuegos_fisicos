@@ -28,7 +28,7 @@ public class controllerJuegos {
 
     @FXML  private TextField txtNombre;
     @FXML  private TextField txtPeso;
-    @FXML  private TextField txtIdioma;
+    @FXML  private ComboBox<String> cmbIdioma;
     @FXML  private ComboBox<String> cmbConsola;
 
     // Paneles y checkbox por consola (ps5, NSwitch2, Xbox)
@@ -107,7 +107,7 @@ public class controllerJuegos {
             int id = 0;
             String nombre = txtNombre.getText().trim();
             int peso = Integer.parseInt(txtPeso.getText().trim());
-            String idioma = txtIdioma.getText().trim();
+            String idioma = cmbIdioma.getValue();
             String consola = cmbConsola.getValue();
 
             Videojuego nuevoJuego;
@@ -181,7 +181,6 @@ public class controllerJuegos {
 
         txtNombre.clear();
         txtPeso.clear();
-        txtIdioma.clear();
         chkCompatibleControl.setSelected(false);
         chkAudio3D.setSelected(false);
         chkSoportePortatil.setSelected(false);
