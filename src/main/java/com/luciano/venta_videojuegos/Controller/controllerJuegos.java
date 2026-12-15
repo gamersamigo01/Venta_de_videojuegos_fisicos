@@ -69,7 +69,7 @@ public class controllerJuegos {
         colIdioma.setCellValueFactory(data -> new
                 SimpleStringProperty(data.getValue().getIdioma()));
         colPrecioFinal.setCellValueFactory(data ->
-                new SimpleStringProperty(String.format("$%,.0f", data.getValue().calculoPrecio())));
+                new SimpleStringProperty(String.format("$%,.0f", data.getValue().getCalculoPrecio())));
 
         tabla.setItems(listaJuegos);
         // Muestra el panel inicial según el valor del ComboBox
@@ -143,6 +143,53 @@ public class controllerJuegos {
             // Muestra directamente las validaciones de tus modelos
             lblMensaje.setText(e.getMessage());
         }
+    }
+
+    @FXML
+    private void handleEliminarJuego(){
+        Videojuego seleccionado = tabla.getSelectionModel().getSelectedItem();
+        if (seleccionado == null){
+            lblMensaje.setText("Selecciona un juego de la tabla a Eliminar. ");
+            return;
+        }
+        listaJuegos.remove(seleccionado);
+        actualizarTotal();
+        lblMensaje.setText("");
+    }
+
+    @FXML
+    private void handleLimpiarLista(){
+
+        listaJuegos.clear();
+        actualizarTotal();
+        lblMensaje.setText("");
+    }
+
+    @FXML
+    private void actualizarTotal(){
+        double total = listaJuegos.stream().mapToDouble(Videojuego::getCalculoPrecio).sum();
+        lblTotalVenta.setText(String.format("Total Venta: $%,.0f", total));
+
+    }
+
+    private void limpiarFormulario(){
+
+        txtId.clear();
+        txtNombre.clear();
+        txtPeso.clear();
+        txtIdioma.clear();
+        txtFormatoFisico.clear();
+        txtResolucion.clear();
+        chkCompatibleControl.setSelected(false);
+        chkAudio3D.setSelected(false);
+        chkSoportePortatil.setSelected(false);
+        chkCompatibilidadWindows.setSelected(false);
+        txtId.requestFocus();
+    }
+
+    private void mostrarPanel(VBox panel, boolean visible){
+        panel.setVisible(visible);
+        panel.setManaged(visible);
     }
 
 
