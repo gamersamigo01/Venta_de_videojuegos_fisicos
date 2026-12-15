@@ -2,6 +2,7 @@ module com.luciano.venta_videojuegos {
     requires javafx.controls;
     requires javafx.fxml;
     requires java.sql;
+    requires mysql.connector.j;
 
 
     opens com.luciano.venta_videojuegos to javafx.fxml;
