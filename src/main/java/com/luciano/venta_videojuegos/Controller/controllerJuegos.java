@@ -1,5 +1,7 @@
 package com.luciano.venta_videojuegos.Controller;
 
+import com.luciano.venta_videojuegos.dao.VideojuegoDAO;
+import com.luciano.venta_videojuegos.dao.VideojuegoDAOImpl;
 import com.luciano.venta_videojuegos.model.Videojuego;
 import com.luciano.venta_videojuegos.model.nintendo_Switch_2;
 import com.luciano.venta_videojuegos.model.playStation_5;
@@ -12,6 +14,8 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
+import java.sql.SQLException;
+
 public class controllerJuegos {
 
     //Label - Etiquetas
@@ -21,7 +25,7 @@ public class controllerJuegos {
 
     //Campos de textos y el comboBox
 
-    @FXML  private TextField txtId;
+
     @FXML  private TextField txtNombre;
     @FXML  private TextField txtPeso;
     @FXML  private TextField txtIdioma;
@@ -36,12 +40,12 @@ public class controllerJuegos {
 
     //Nintendo Switch 2
     @FXML private VBox panelSwitch;
-    @FXML private TextField txtFormatoFisico;
+    @FXML private ComboBox<String> cmbFormatoFisico;
     @FXML private CheckBox chkSoportePortatil;
 
     //Xbox
     @FXML private VBox panelXbox;
-    @FXML private TextField txtResolucion;
+    @FXML private ComboBox<String> cmbResolucion;
     @FXML private CheckBox chkCompatibilidadWindows;
 
     //Tablas y columnas
@@ -54,6 +58,7 @@ public class controllerJuegos {
     @FXML private TableColumn<Videojuego, String> colPrecioFinal;
 
     private final ObservableList<Videojuego> listaJuegos = FXCollections.observableArrayList();
+    private final VideojuegoDAO dao = new VideojuegoDAOImpl();
 
     @FXML
     public void initialize() {
@@ -74,6 +79,12 @@ public class controllerJuegos {
         tabla.setItems(listaJuegos);
         // Muestra el panel inicial según el valor del ComboBox
         handleCambioConsola();
+        try{
+            listaJuegos.addAll(dao.listarTodos());
+            actualizarTotal();
+        }catch(SQLException e){
+            lblMensaje.setText("Error al cargar datos desde MySQL: " + e.getMessage());
+        }
     }
     @FXML
     private void handleCambioConsola(){
@@ -93,20 +104,12 @@ public class controllerJuegos {
         lblMensaje.setText("");
 
         try {
-            int id = Integer.parseInt(txtId.getText().trim());
+            int id = 0;
             String nombre = txtNombre.getText().trim();
             int peso = Integer.parseInt(txtPeso.getText().trim());
             String idioma = txtIdioma.getText().trim();
             String consola = cmbConsola.getValue();
 
-            // Evitar IDs duplicados en la compra
-            boolean idExiste = listaJuegos.stream().anyMatch(j ->
-                    j.getId() == id);
-            if (idExiste) {
-                lblMensaje.setText("Ya existe un juego con el ID " +
-                        id + " en la lista.");
-                return;
-            }
             Videojuego nuevoJuego;
 
                 //Opcion si es PlayStation 5
@@ -120,7 +123,7 @@ public class controllerJuegos {
             } else if ("Nintendo Switch 2".equals(consola)) {
                 nuevoJuego = new nintendo_Switch_2(
                         id, nombre, peso, idioma,
-                        txtFormatoFisico.getText().trim(),
+                        cmbFormatoFisico.getValue(),
                         chkSoportePortatil.isSelected()
                 );
             } else {
@@ -128,20 +131,21 @@ public class controllerJuegos {
                 nuevoJuego = new xbox_series(
                         id, nombre, peso, idioma,
                         chkCompatibilidadWindows.isSelected(),
-                        txtResolucion.getText().trim()
+                        cmbResolucion.getValue()
                 );
             }
 
+            dao.guardar(nuevoJuego);
             listaJuegos.add(nuevoJuego);
             actualizarTotal();
             limpiarFormulario();
 
-        //Validacion sobre el ID y el Peso
         } catch (NumberFormatException e) {
-            lblMensaje.setText("El ID y el Peso deben ser números enteros válidos.");
+            lblMensaje.setText("El Peso debe ser un número entero válido.");
         } catch (IllegalArgumentException e) {
-            // Muestra directamente las validaciones de tus modelos
             lblMensaje.setText(e.getMessage());
+        } catch (SQLException e) {
+            lblMensaje.setText("Error de base de datos: " + e.getMessage());
         }
     }
 
@@ -174,17 +178,15 @@ public class controllerJuegos {
 
     private void limpiarFormulario(){
 
-        txtId.clear();
+
         txtNombre.clear();
         txtPeso.clear();
         txtIdioma.clear();
-        txtFormatoFisico.clear();
-        txtResolucion.clear();
         chkCompatibleControl.setSelected(false);
         chkAudio3D.setSelected(false);
         chkSoportePortatil.setSelected(false);
         chkCompatibilidadWindows.setSelected(false);
-        txtId.requestFocus();
+
     }
 
     private void mostrarPanel(VBox panel, boolean visible){

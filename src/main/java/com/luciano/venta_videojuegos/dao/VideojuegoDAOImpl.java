@@ -80,7 +80,7 @@ public class VideojuegoDAOImpl implements VideojuegoDAO{
 
                 Videojuego juego = null;
 
-                if("Playstation 5".equals(tipo)){
+                if("PlayStation 5".equals(tipo)){
                     playStation_5 ps5 = new playStation_5(
                             id,nombre,peso,idioma,
                             rs.getBoolean("compatible_control"),

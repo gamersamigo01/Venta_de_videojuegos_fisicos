@@ -74,14 +74,29 @@
                 <!-- CAMPOS ESPECÍFICOS: NINTENDO SWITCH 2 -->
                 <VBox fx:id="panelSwitch" spacing="6.0" visible="false" managed="false">
                     <Label text="Formato físico:"/>
-                    <TextField fx:id="txtFormatoFisico" promptText="Ej. Cartucho"/>
+                    <ComboBox fx:id="cmbFormatoFisico" value="Cartucho" maxWidth="Infinity">
+                        <items>
+                            <FXCollections fx:factory="observableArrayList">
+                                <String fx:value="Cartucho"/>
+                                <String fx:value="Código"/>
+                            </FXCollections>
+                        </items>
+                    </ComboBox>
                     <CheckBox fx:id="chkSoportePortatil" text="Soporte portátil (+30%)"/>
                 </VBox>
 
                 <!-- CAMPOS ESPECÍFICOS: XBOX SERIES -->
                 <VBox fx:id="panelXbox" spacing="6.0" visible="false" managed="false">
                     <Label text="Resolución:"/>
-                    <TextField fx:id="txtResolucion" promptText="Ej. 4K"/>
+                    <ComboBox fx:id="cmbResolucion" value="4K" maxWidth="Infinity">
+                        <items>
+                            <FXCollections fx:factory="observableArrayList">
+                                <String fx:value="1080p"/>
+                                <String fx:value="1440p"/>
+                                <String fx:value="4K"/>
+                            </FXCollections>
+                        </items>
+                    </ComboBox>
                     <CheckBox fx:id="chkCompatibilidadWindows" text="Compatible con Windows (+10%)"/>
                 </VBox>
 
@@ -106,10 +121,8 @@
                 <TableColumn fx:id="colId" text="ID"/>
                 <TableColumn fx:id="colNombre" text="Juego"/>
                 <TableColumn fx:id="colConsola" text="Consola"/>
-                <TableColumn fx:id="colFormato" text="Formato"/>
                 <TableColumn fx:id="colPeso" text="Peso (GB)"/>
                 <TableColumn fx:id="colIdioma" text="Idioma"/>
-                <TableColumn fx:id="colEstado" text="Estado"/>
                 <TableColumn fx:id="colPrecioFinal" text="Precio Final"/>
             </columns>
         </TableView>
@@ -121,7 +134,7 @@
             <padding>
                 <Insets top="12.0"/>
             </padding>
-            <Button text="Confirmar venta (marcar VENDIDO)" onAction="#handleMarcarVendido"/>
+            <Button text="Eliminar seleccionado" onAction="#handleEliminarJuego"/>
             <Button text="Limpiar lista" onAction="#handleLimpiarLista"/>
         </HBox>
     </bottom>
