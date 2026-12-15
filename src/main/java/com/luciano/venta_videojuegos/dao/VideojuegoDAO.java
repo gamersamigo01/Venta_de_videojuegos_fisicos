@@ -9,6 +9,6 @@ public interface VideojuegoDAO {
     List<Videojuego> listarTodos() throws SQLException;
     void actualizarEstado(int id, EstadoVideojuego nuevoEstado) throws SQLException;
     void eliminar(int id) throws SQLException;
-    void limpiarNoEntregados() throws SQLException;
+    int limpiarNoEntregados() throws SQLException;
 }
 

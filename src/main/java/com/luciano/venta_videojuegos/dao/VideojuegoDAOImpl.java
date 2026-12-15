@@ -96,11 +96,17 @@ public class VideojuegoDAOImpl implements VideojuegoDAO{
     @Override
     public List<Videojuego> listarTodos() throws SQLException{
         List<Videojuego> lista = new ArrayList<>();
-        String sql = "SELECT * FROM videojuegos ORDER BY id ASC";
+        String sql = """
+                SELECT v.*,
+                       c.id_cliente, c.nombre AS c_nombre, c.telefono AS c_telefono, c.correo AS c_correo
+                FROM videojuegos v
+                INNER JOIN clientes c ON v.cliente_id = c.id_cliente
+                ORDER BY v.id ASC
+                """;
 
         try (Connection conn = ConexionDB.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()){
+             ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 int id = rs.getInt("id");
@@ -111,56 +117,82 @@ public class VideojuegoDAOImpl implements VideojuegoDAO{
 
                 Videojuego juego = null;
 
-                if("PlayStation 5".equals(tipo)){
+                if ("PlayStation 5".equals(tipo)) {
                     playStation_5 ps5 = new playStation_5(
-                            id,nombre,peso,idioma,
+                            id, nombre, peso, idioma,
                             rs.getBoolean("compatible_control"),
                             rs.getBoolean("tiene_audio_3d")
                     );
                     ps5.setMejorable(rs.getBoolean("mejora"));
                     juego = ps5;
-                }else if("Nintendo Switch 2".equals(tipo)) {
+                } else if ("Nintendo Switch 2".equals(tipo)) {
                     nintendo_Switch_2 sw = new nintendo_Switch_2(
-                            id,nombre,peso,idioma,
+                            id, nombre, peso, idioma,
                             rs.getString("formato_fisico"),
                             rs.getBoolean("soporte_portatil")
                     );
                     sw.setMejorable(rs.getBoolean("mejora"));
                     juego = sw;
-                }else if("Xbox Series".equals(tipo)) {
+                } else if ("Xbox Series".equals(tipo)) {
                     juego = new xbox_series(
-                            id,nombre,peso,idioma,
+                            id, nombre, peso, idioma,
                             rs.getBoolean("compatibilidad_windows"),
                             rs.getString("resolucion")
                     );
                 }
 
-                if (juego != null){
+                if (juego != null) {
+                    juego.asignarCodigoInicial(rs.getString("codigo"));
+                    Cliente cliente = new Cliente(
+                            rs.getInt("id_cliente"),
+                            rs.getString("c_nombre"),
+                            rs.getString("c_telefono"),
+                            rs.getString("c_correo")
+                    );
+                    juego.setCliente(cliente);
+                    // Se asigna el estado al final para no bloquear setCliente() si ya está ENTREGADO
+                    juego.inicializarEstadoDesdeBD(EstadoVideojuego.valueOf(rs.getString("estado")));
                     lista.add(juego);
                 }
             }
-
         }
         return lista;
     }
 
     @Override
-    public void eliminar(int id) throws SQLException {
-        String sql = "DELETE FROM videojuegos where id = ?";
+    public void actualizarEstado(int id, EstadoVideojuego nuevoEstado) throws SQLException {
+        String sql = "UPDATE videojuegos SET estado = ? WHERE id = ? AND estado <> 'ENTREGADO'";
         try (Connection conn = ConexionDB.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1,id);
-            ps.executeUpdate();
+            ps.setString(1, nuevoEstado.name());
+            ps.setInt(2, id);
+            int filas = ps.executeUpdate();
+            if (filas == 0) {
+                throw new IllegalStateException("No se pudo actualizar: el juego está en estado Entregado o no existe (R1).");
+            }
         }
     }
 
     @Override
-    public void limpiarTodos() throws SQLException {
-        String sql = "TRUNCATE TABLE videojuegos";
-        try(Connection conn = ConexionDB.getConnection();
-            Statement st = conn.createStatement()) {
-            st.executeUpdate(sql);
+    public void eliminar(int id) throws SQLException {
+        String sql = "DELETE FROM videojuegos where id = ? AND estado <> 'ENTREGADO'";
+        try (Connection conn = ConexionDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1,id);
+            int filas = ps.executeUpdate();
+            if (filas == 0) {
+                throw new IllegalStateException("No se puede eliminar un videojuego en estado Entregado (R1).");
+            }
         }
+    }
 
+    @Override
+    public int limpiarNoEntregados() throws SQLException {
+        // Protege los registros ENTREGADO según R1
+        String sql = "DELETE FROM videojuegos WHERE estado <> 'ENTREGADO'";
+        try (Connection conn = ConexionDB.getConnection();
+             Statement st = conn.createStatement()) {
+            return st.executeUpdate(sql);
+        }
     }
 }
