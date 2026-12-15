@@ -69,12 +69,83 @@ public class controllerJuegos {
         colIdioma.setCellValueFactory(data -> new
                 SimpleStringProperty(data.getValue().getIdioma()));
         colPrecioFinal.setCellValueFactory(data ->
-                new SimpleStringProperty(String.format("$%,.0f",
-                        data.getValue().calculoPrecio()))
-        );
+                new SimpleStringProperty(String.format("$%,.0f", data.getValue().calculoPrecio())));
 
         tabla.setItems(listaJuegos);
         // Muestra el panel inicial según el valor del ComboBox
         handleCambioConsola();
     }
+    @FXML
+    private void handleCambioConsola(){
+        String consola = cmbConsola.getValue();
+
+        boolean esPs5 = "PlayStation 5".equals(consola);
+        boolean esSwitch = "Nintendo Switch 2".equals(consola);
+        boolean esXbox = "Xbox Series".equals(consola);
+
+        mostrarPanel(panelPs5, esPs5);
+        mostrarPanel(panelSwitch, esSwitch);
+        mostrarPanel(panelXbox, esXbox);
+    }
+
+    @FXML
+    private void handleAgregarJuego(){
+        lblMensaje.setText("");
+
+        try {
+            int id = Integer.parseInt(txtId.getText().trim());
+            String nombre = txtNombre.getText().trim();
+            int peso = Integer.parseInt(txtPeso.getText().trim());
+            String idioma = txtIdioma.getText().trim();
+            String consola = cmbConsola.getValue();
+
+            // Evitar IDs duplicados en la compra
+            boolean idExiste = listaJuegos.stream().anyMatch(j ->
+                    j.getId() == id);
+            if (idExiste) {
+                lblMensaje.setText("Ya existe un juego con el ID " +
+                        id + " en la lista.");
+                return;
+            }
+            Videojuego nuevoJuego;
+
+                //Opcion si es PlayStation 5
+            if ("PlayStation 5".equals(consola)) {
+                nuevoJuego = new playStation_5(
+                        id, nombre, peso, idioma,
+                        chkCompatibleControl.isSelected(),
+                        chkAudio3D.isSelected()
+                );
+                //Opcion si es Nintendo switch 2
+            } else if ("Nintendo Switch 2".equals(consola)) {
+                nuevoJuego = new nintendo_Switch_2(
+                        id, nombre, peso, idioma,
+                        txtFormatoFisico.getText().trim(),
+                        chkSoportePortatil.isSelected()
+                );
+            } else {
+                //Opcion si es Xbox
+                nuevoJuego = new xbox_series(
+                        id, nombre, peso, idioma,
+                        chkCompatibilidadWindows.isSelected(),
+                        txtResolucion.getText().trim()
+                );
+            }
+
+            listaJuegos.add(nuevoJuego);
+            actualizarTotal();
+            limpiarFormulario();
+
+        //Validacion sobre el ID y el Peso
+        } catch (NumberFormatException e) {
+            lblMensaje.setText("El ID y el Peso deben ser números enteros válidos.");
+        } catch (IllegalArgumentException e) {
+            // Muestra directamente las validaciones de tus modelos
+            lblMensaje.setText(e.getMessage());
+        }
+    }
+
+
+
+
 }
