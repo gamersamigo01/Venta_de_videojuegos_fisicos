@@ -195,4 +195,40 @@ public class VideojuegoDAOImpl implements VideojuegoDAO{
             return st.executeUpdate(sql);
         }
     }
+
+    private int contarPorCliente(Connection conn, int idCliente) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM videojuegos WHERE cliente_id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idCliente);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
+    private int contarActivosPorTipo(Connection conn, String tipo) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM videojuegos WHERE tipo = ? AND estado <> 'ENTREGADO'";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, tipo);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
+    private String generarSiguienteCodigo(Connection conn, String prefijo) throws SQLException {
+        String sql = "SELECT codigo FROM videojuegos WHERE codigo LIKE ? ORDER BY codigo DESC LIMIT 1";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, "VG-" + prefijo + "-%");
+            try (ResultSet rs = ps.executeQuery()) {
+                int siguiente = 1;
+                if (rs.next()) {
+                    String ultimo = rs.getString("codigo");
+                    String numeroStr = ultimo.substring(ultimo.lastIndexOf('-') + 1);
+                    siguiente = Integer.parseInt(numeroStr) + 1;
+                }
+                return String.format("VG-%s-%04d", prefijo, siguiente);
+            }
+        }
+    }
 }

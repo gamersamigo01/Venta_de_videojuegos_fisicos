@@ -32,7 +32,7 @@
 
     <!-- FORMULARIO IZQUIERDO -->
     <left>
-        <ScrollPane fitToWidth="true" prefWidth="280.0"
+        <ScrollPane fitToWidth="true" prefWidth="290.0"
                     style="-fx-background-color: transparent;">
             <VBox spacing="8.0"
                   style="-fx-border-color: #cccccc; -fx-border-radius: 6; -fx-background-color: #fafafa;">
@@ -41,6 +41,9 @@
                 </padding>
 
                 <Label text="Nuevo juego físico" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+
+                <Label text="Cliente asociado: "/>
+                <ComboBox fx:id="cmbCliente" maxWidth="Infinity" promptText="Seleccione un cliente"/>
 
                 <Label text="Nombre:"/>
                 <TextField fx:id="txtNombre" promptText="Nombre del juego"/>
@@ -128,9 +131,11 @@
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
             </columnResizePolicy>
             <columns>
-                <TableColumn fx:id="colId" text="ID"/>
+                <TableColumn fx:id="colCodigo" text="Codigo"/>
                 <TableColumn fx:id="colNombre" text="Juego"/>
                 <TableColumn fx:id="colConsola" text="Consola"/>
+                <TableColumn fx:id="colCliente" text="Cliente"/>
+                <TableColumn fx:id="colEstado" text="Estado"/>
                 <TableColumn fx:id="colPeso" text="Peso (GB)"/>
                 <TableColumn fx:id="colIdioma" text="Idioma"/>
                 <TableColumn fx:id="colPrecioFinal" text="Precio Final"/>
@@ -144,8 +149,10 @@
             <padding>
                 <Insets top="12.0"/>
             </padding>
+            <Button text="Avanzar estado" onAction="#handleAvanzarEstado"
+                    style="-fx-background-color: #2e7d32; -fx-text-fill: white; -fx-font-weight: bold;"/>
             <Button text="Eliminar seleccionado" onAction="#handleEliminarJuego"/>
-            <Button text="Limpiar lista" onAction="#handleLimpiarLista"/>
+            <Button text="Limpiar no entregados" onAction="#handleLimpiarLista"/>
         </HBox>
     </bottom>
 

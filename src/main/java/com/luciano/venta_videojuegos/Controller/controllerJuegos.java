@@ -1,11 +1,10 @@
 package com.luciano.venta_videojuegos.Controller;
 
+import com.luciano.venta_videojuegos.dao.ClienteDAO;
+import com.luciano.venta_videojuegos.dao.ClienteDAOImpl;
 import com.luciano.venta_videojuegos.dao.VideojuegoDAO;
 import com.luciano.venta_videojuegos.dao.VideojuegoDAOImpl;
-import com.luciano.venta_videojuegos.model.Videojuego;
-import com.luciano.venta_videojuegos.model.nintendo_Switch_2;
-import com.luciano.venta_videojuegos.model.playStation_5;
-import com.luciano.venta_videojuegos.model.xbox_series;
+import com.luciano.venta_videojuegos.model.*;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -25,7 +24,7 @@ public class controllerJuegos {
 
     //Campos de textos y el comboBox
 
-
+    @FXML  private ComboBox<Cliente> cmbCliente;
     @FXML  private TextField txtNombre;
     @FXML  private TextField txtPeso;
     @FXML  private ComboBox<String> cmbIdioma;
@@ -50,39 +49,46 @@ public class controllerJuegos {
 
     //Tablas y columnas
     @FXML private TableView<Videojuego> tabla;
-    @FXML private TableColumn<Videojuego, Integer> colId;
+    @FXML private TableColumn<Videojuego, String> colCodigo;
     @FXML private TableColumn<Videojuego, String> colNombre;
     @FXML private TableColumn<Videojuego, String> colConsola;
+    @FXML private TableColumn<Videojuego, String> colCliente;
+    @FXML private TableColumn<Videojuego, String> colEstado;
     @FXML private TableColumn<Videojuego, Integer> colPeso;
     @FXML private TableColumn<Videojuego, String> colIdioma;
     @FXML private TableColumn<Videojuego, String> colPrecioFinal;
 
     private final ObservableList<Videojuego> listaJuegos = FXCollections.observableArrayList();
     private final VideojuegoDAO dao = new VideojuegoDAOImpl();
+    private final ClienteDAO clienteDao= new ClienteDAOImpl();
 
     @FXML
     public void initialize() {
-        // Configurar columnas usando lambdas (evita errores de reflexión con module-info)
-        colId.setCellValueFactory(data -> new
-                SimpleIntegerProperty(data.getValue().getId()).asObject());
-        colNombre.setCellValueFactory(data -> new
-                SimpleStringProperty(data.getValue().getNombre()));
-        colConsola.setCellValueFactory(data -> new
-                SimpleStringProperty(data.getValue().getTipo()));
-        colPeso.setCellValueFactory(data -> new
-                SimpleIntegerProperty(data.getValue().getPeso_gb()).asObject());
-        colIdioma.setCellValueFactory(data -> new
-                SimpleStringProperty(data.getValue().getIdioma()));
+        colCodigo.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getCodigo()));
+        colNombre.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getNombre()));
+        colConsola.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getTipo()));
+        colCliente.setCellValueFactory(data -> {
+            Cliente c = data.getValue().getCliente();
+            return new SimpleStringProperty(c != null ? c.getNombre() : "Sin cliente");
+        });
+        colEstado.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getEstado().getEtiqueta()));
+        colPeso.setCellValueFactory(data -> new SimpleIntegerProperty(data.getValue().getPeso_gb()).asObject());
+        colIdioma.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getIdioma()));
+        // Polimorfismo a través de ICalculable.calcularPrecio() (C3)
         colPrecioFinal.setCellValueFactory(data ->
-                new SimpleStringProperty(String.format("$%,.0f", data.getValue().getCalculoPrecio())));
+                new SimpleStringProperty(String.format("$%,.0f", data.getValue().calcularPrecio())));
 
         tabla.setItems(listaJuegos);
-        // Muestra el panel inicial según el valor del ComboBox
         handleCambioConsola();
-        try{
+
+        try {
+            cmbCliente.getItems().addAll(clienteDao.listarTodos());
+            if (!cmbCliente.getItems().isEmpty()) {
+                cmbCliente.getSelectionModel().selectFirst();
+            }
             listaJuegos.addAll(dao.listarTodos());
             actualizarTotal();
-        }catch(SQLException e){
+        } catch (SQLException e) {
             lblMensaje.setText("Error al cargar datos desde MySQL: " + e.getMessage());
         }
     }
