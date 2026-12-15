@@ -1,7 +1,7 @@
 package com.luciano.venta_videojuegos.model;
 
 public class playStation_5 extends Videojuego implements Mejora_version{
-    private static final String TIPO = "PS5";
+    private static final String TIPO = "PlayStation 5";
     private static final double COSTO_BASE = 50000;
     private static final double RECARGA_AUDIO3D = 0.2;
 
@@ -44,6 +44,11 @@ public class playStation_5 extends Videojuego implements Mejora_version{
 
     @Override
     public String getPrefijoPlataforma(){
+        return "PS5";
+    }
+
+    @Override
+    public String getTipo(){
         return TIPO;
     }
 

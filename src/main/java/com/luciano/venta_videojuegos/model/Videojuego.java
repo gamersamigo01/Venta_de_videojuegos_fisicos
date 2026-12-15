@@ -105,7 +105,7 @@ public abstract class Videojuego implements ICalculable{
         this.cliente = cliente;
     }
 
-
+    public abstract String getTipo();
     public abstract String getPrefijoPlataforma();
 
     @Override

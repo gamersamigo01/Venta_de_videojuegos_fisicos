@@ -1,7 +1,7 @@
 package com.luciano.venta_videojuegos.model;
 
 public class xbox_series extends Videojuego{
-    private static final String TIPO = "XBX";
+    private static final String TIPO = "Xbox Series";
     private static final double COSTO_BASE = 30000;
     private static final double RECARGO_WINDOWS = 0.10;
 
@@ -35,6 +35,11 @@ public class xbox_series extends Videojuego{
 
     @Override
     public String getPrefijoPlataforma(){
+        return "XBX";
+    }
+
+    @Override
+    public String getTipo(){
         return TIPO;
     }
 

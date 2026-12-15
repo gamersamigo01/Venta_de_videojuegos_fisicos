@@ -1,7 +1,7 @@
 package com.luciano.venta_videojuegos.model;
 
 public class nintendo_Switch_2 extends Videojuego implements Mejora_version {
-    private static final String TIPO ="SW2";
+    private static final String TIPO ="Switch 2";
     private static final double COSTO_BASE = 40000;
     private static final double recargo_portatil = 0.30;
 
@@ -47,6 +47,11 @@ public class nintendo_Switch_2 extends Videojuego implements Mejora_version {
 
     @Override
     public String getPrefijoPlataforma(){
+        return "SW2";
+    }
+
+    @Override
+    public String getTipo(){
         return TIPO;
     }
 

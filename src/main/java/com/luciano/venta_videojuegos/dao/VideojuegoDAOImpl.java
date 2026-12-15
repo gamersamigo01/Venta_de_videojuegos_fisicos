@@ -9,55 +9,86 @@ import java.util.List;
 import java.util.ArrayList;
 
 public class VideojuegoDAOImpl implements VideojuegoDAO{
+
+    private static final int MAX_JUEGOS_POR_CLIENTE = 5;
+    private static final int MAX_ACTIVOS_POR_TIPO = 100;
+
     @Override
     public void guardar(Videojuego juego) throws SQLException {
-        String sql = """
-                INSERT INTO videojuegos (
-                        tipo,nombre, peso_gb, idioma,
-                        compatible_control,tiene_audio_3d,
-                        formato_fisico, soporte_portatil,
-                        compatibilidad_windows, resolucion,
-                        mejora,precio_final
-                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
-                """;
-        try(Connection conn = ConexionDB.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)){
+        if (juego.getCliente() == null) {
+            throw new IllegalArgumentException("Todo videojuego debe estar asociado a un cliente (C4).");
+        }
 
-            ps.setString(1, juego.getTipo());
-            ps.setString(2, juego.getNombre());
-            ps.setInt(3, juego.getPeso_gb());
-            ps.setString(4, juego.getIdioma());
-
-            // Valores por defecto
-            ps.setNull(5, Types.BOOLEAN);
-            ps.setNull(6, Types.BOOLEAN);
-            ps.setNull(7, Types.VARCHAR);
-            ps.setNull(8, Types.BOOLEAN);
-            ps.setNull(9, Types.BOOLEAN);
-            ps.setNull(10, Types.VARCHAR);
-            ps.setBoolean(11, false);
-
-            if(juego instanceof playStation_5 ps5) {
-                ps.setBoolean(5,ps5.isCompatibleControl());
-                ps.setBoolean(6, ps5.isTieneAudio3D());
-                ps.setBoolean(11, ps5.isMejorable());
-            } else if (juego instanceof nintendo_Switch_2 sw) {
-                ps.setString(7, sw.getFormatoFisico());
-                ps.setBoolean(8, sw.isSoportePortatil());
-                ps.setBoolean(11, sw.isMejorable());
-            } else if (juego instanceof xbox_series xbox) {
-                ps.setBoolean(9, xbox.isCompatibilidadWindows());
-                ps.setString(10, xbox.getResolucion());
+        try (Connection conn = ConexionDB.getConnection()) {
+            // Regla R2: máximo 5 videojuegos asociados por cliente
+            int juegosDelCliente = contarPorCliente(conn, juego.getCliente().getIdCliente());
+            if (juegosDelCliente >= MAX_JUEGOS_POR_CLIENTE) {
+                throw new IllegalStateException(
+                        "El cliente ya tiene el máximo permitido de " + MAX_JUEGOS_POR_CLIENTE + " videojuegos asociados (R2).");
             }
 
-            ps.setDouble(12, juego.getCalculoPrecio());
-            ps.executeUpdate();
+            // Regla R3: máximo 100 videojuegos por tipo que no estén en estado ENTREGADO
+            int activosDelTipo = contarActivosPorTipo(conn, juego.getTipo());
+            if (activosDelTipo >= MAX_ACTIVOS_POR_TIPO) {
+                throw new IllegalStateException(
+                        "Capacidad máxima alcanzada: ya existen " + MAX_ACTIVOS_POR_TIPO + " juegos activos de " + juego.getTipo() + " (R3).");
+            }
 
-            // id autoincremental de la base de datos
-            try(ResultSet rs = ps.getGeneratedKeys()){
-                if(rs.next()){
-                    juego.setId(rs.getInt(1));
+            // C5: generar código correlativo único VG-XXX-0000
+            String codigoGenerado = generarSiguienteCodigo(conn, juego.getPrefijoPlataforma());
+
+            String sql = """
+                    INSERT INTO videojuegos (
+                        codigo, tipo, nombre, peso_gb, idioma,
+                        compatible_control, tiene_audio_3d,
+                        formato_fisico, soporte_portatil,
+                        compatibilidad_windows, resolucion,
+                        mejora, precio_final, estado, cliente_id
+                    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    """;
+
+            try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                ps.setString(1, codigoGenerado);
+                ps.setString(2, juego.getTipo());
+                ps.setString(3, juego.getNombre());
+                ps.setInt(4, juego.getPeso_gb());
+                ps.setString(5, juego.getIdioma());
+
+                ps.setNull(6, Types.BOOLEAN);
+                ps.setNull(7, Types.BOOLEAN);
+                ps.setNull(8, Types.VARCHAR);
+                ps.setNull(9, Types.BOOLEAN);
+                ps.setNull(10, Types.BOOLEAN);
+                ps.setNull(11, Types.VARCHAR);
+                ps.setBoolean(12, false);
+
+                if (juego instanceof playStation_5 ps5) {
+                    ps.setBoolean(6, ps5.isCompatibleControl());
+                    ps.setBoolean(7, ps5.isTieneAudio3D());
+                    ps.setBoolean(12, ps5.isMejorable());
+                } else if (juego instanceof nintendo_Switch_2 sw) {
+                    ps.setString(8, sw.getFormatoFisico());
+                    ps.setBoolean(9, sw.isSoportePortatil());
+                    ps.setBoolean(12, sw.isMejorable());
+                } else if (juego instanceof xbox_series xbox) {
+                    ps.setBoolean(10, xbox.isCompatibilidadWindows());
+                    ps.setString(11, xbox.getResolucion());
                 }
+
+                // Polimorfismo mediante ICalculable (C3)
+                ps.setDouble(13, juego.calcularPrecio());
+                // Todo videojuego nuevo inicia en DISPONIBLE (C6)
+                ps.setString(14, EstadoVideojuego.DISPONIBLE.name());
+                ps.setInt(15, juego.getCliente().getIdCliente());
+
+                ps.executeUpdate();
+
+                try (ResultSet rs = ps.getGeneratedKeys()) {
+                    if (rs.next()) {
+                        juego.setId(rs.getInt(1));
+                    }
+                }
+                juego.asignarCodigoInicial(codigoGenerado);
             }
         }
     }
