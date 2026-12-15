@@ -62,7 +62,53 @@ public abstract class Videojuego implements ICalculable{
         this.idioma = idioma;
     }
 
-    public abstract String getTipo();
+    public String getCodigo() {
+        return codigo;
+    }
 
-    public abstract double getCalculoPrecio();
+    public void asignarCodigoInicial(String codigo) {
+        if (this.codigo != null && !this.codigo.isBlank()) {
+            throw new IllegalStateException("El código único no puede modificarse después de registrar el videojuego (C5).");
+        }
+        if (codigo == null || !codigo.matches("^VG-(SW2|XBX|PS5)-\\d{4}$")) {
+            throw new IllegalArgumentException("Formato de código inválido. Debe ser VG-XXX-0000.");
+        }
+        this.codigo = codigo;
+    }
+
+    // Gestión de estado y protección R1 (C6 y R1)
+    public EstadoVideojuego getEstado() {
+        return estado;
+    }
+
+    public void inicializarEstadoDesdeBD(EstadoVideojuego estado) {
+        this.estado = (estado != null) ? estado : EstadoVideojuego.DISPONIBLE;
+    }
+
+    public void avanzarEstado() {
+        this.estado = this.estado.siguiente();
+    }
+
+    public boolean esEditableOEliminable() {
+        return !this.estado.esUltimoEstado();
+    }
+
+    // Relación con Cliente (C4)
+    public Cliente getCliente() {
+        return cliente;
+    }
+
+    public void setCliente(Cliente cliente) {
+        if (!esEditableOEliminable()) {
+            throw new IllegalStateException("No se puede editar un videojuego en estado Entregado (R1).");
+        }
+        this.cliente = cliente;
+    }
+
+
+    public abstract String getPrefijoPlataforma();
+
+    @Override
+    public abstract double calcularPrecio();
+
 }
