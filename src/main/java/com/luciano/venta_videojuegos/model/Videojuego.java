@@ -1,11 +1,15 @@
 package com.luciano.venta_videojuegos.model;
 
-public abstract class Videojuego {
+public abstract class Videojuego implements ICalculable{
 
     private int id;
     private String nombre;
     private int peso_gb;
     private String idioma;
+
+    private String codigo;
+    private EstadoVideojuego estado = EstadoVideojuego.DISPONIBLE;
+    private Cliente cliente;
 
     public Videojuego(int id, String nombre, int peso_gb, String idioma){
         setId(id);
